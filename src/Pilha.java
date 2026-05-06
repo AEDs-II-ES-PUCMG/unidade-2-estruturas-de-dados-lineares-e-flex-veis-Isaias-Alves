@@ -70,7 +70,19 @@ public class Pilha<E> {
      * @throws IllegalArgumentException se a pilha não contém numItens elementos.
      */
     public Pilha<E> subPilha(int numItens) {
-        // TODO
-        return null;
+        if (numItens < 0 || numItens > getTamanho()) {
+            throw new IllegalArgumentException("Numero de itens invalido!");
+        }
+        Pilha<E> subPilha = new Pilha<E>();
+        E[] itensTemporarios = (E[]) new Object[numItens];
+        Celula<E> atual = topo;
+        for (int i = 0; i < numItens; i++) {
+            itensTemporarios[i] = atual.getItem();
+            atual = atual.getProximo();
+        }
+        for (int i = numItens - 1; i >= 0; i--) {
+            subPilha.empilhar(itensTemporarios[i]);
+        }
+        return subPilha;
     }
 }
