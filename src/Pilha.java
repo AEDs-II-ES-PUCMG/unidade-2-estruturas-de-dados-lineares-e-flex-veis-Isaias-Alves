@@ -2,59 +2,75 @@ import java.util.NoSuchElementException;
 
 public class Pilha<E> {
 
-	private Celula<E> topo;
-	private Celula<E> fundo;
+    private Celula<E> topo;
+    private Celula<E> fundo;
 
-	public Pilha() {
+    public Pilha() {
+        Celula<E> sentinela = new Celula<E>();
+        fundo = sentinela;
+        topo = sentinela;
+    }
 
-		Celula<E> sentinela = new Celula<E>();
-		fundo = sentinela;
-		topo = sentinela;
+    public boolean vazia() {
+        return fundo == topo;
+    }
 
-	}
+    public void empilhar(E item) {
+        topo = new Celula<E>(item, topo);
+    }
 
-	public boolean vazia() {
-		return fundo == topo;
-	}
+    public E desempilhar() {
+        E desempilhado = consultarTopo();
+        topo = topo.getProximo();
+        return desempilhado;
+    }
 
-	public void empilhar(E item) {
+    public E consultarTopo() {
+        if (vazia()) {
+            throw new NoSuchElementException("Nao há nenhum item na pilha!");
+        }
 
-		topo = new Celula<E>(item, topo);
-	}
+        return topo.getItem();
+    }
 
-	public E desempilhar() {
+    public E consultarCelula(int indice) {
+        if (vazia()) {
+            throw new NoSuchElementException("Nao há nenhum item na pilha!");
+        }
+        if (indice < 0 || indice >= getTamanho()) {
+            throw new IndexOutOfBoundsException("Indice fora dos limites!");
+        }
+        Celula<E> atual = topo;
+        for (int i = 0; i < indice; i++) {
+            atual = atual.getProximo();
+        }
+        return atual.getItem();
+    }
 
-		E desempilhado = consultarTopo();
-		topo = topo.getProximo();
-		return desempilhado;
+    public int getTamanho() {
+        int tamanho = 0;
+        Celula<E> atual = topo;
+        while (atual != fundo) {
+            tamanho++;
+            atual = atual.getProximo();
+        }
+        return tamanho;
+    }
 
-	}
-
-	public E consultarTopo() {
-
-		if (vazia()) {
-			throw new NoSuchElementException("Nao há nenhum item na pilha!");
-		}
-
-		return topo.getItem();
-
-	}
-
-	/**
-	 * Cria e devolve uma nova pilha contendo os primeiros numItens elementos
-	 * do topo da pilha atual.
-	 * 
-	 * Os elementos são mantidos na mesma ordem em que estavam na pilha original.
-	 * Caso a pilha atual possua menos elementos do que o valor especificado,
-	 * uma exceção será lançada.
-	 *
-	 * @param numItens o número de itens a serem copiados da pilha original.
-	 * @return uma nova instância de Pilha<E> contendo os numItens primeiros elementos.
-	 * @throws IllegalArgumentException se a pilha não contém numItens elementos.
-	 */
-	public Pilha<E> subPilha(int numItens) {
-		
-		// TODO
-		return null;
-	}
+    /**
+     * Cria e devolve uma nova pilha contendo os primeiros numItens elementos
+     * do topo da pilha atual.
+     *
+     * Os elementos são mantidos na mesma ordem em que estavam na pilha original.
+     * Caso a pilha atual possua menos elementos do que o valor especificado,
+     * uma exceção será lançada.
+     *
+     * @param numItens o número de itens a serem copiados da pilha original.
+     * @return uma nova instância de Pilha<E> contendo os numItens primeiros elementos.
+     * @throws IllegalArgumentException se a pilha não contém numItens elementos.
+     */
+    public Pilha<E> subPilha(int numItens) {
+        // TODO
+        return null;
+    }
 }
