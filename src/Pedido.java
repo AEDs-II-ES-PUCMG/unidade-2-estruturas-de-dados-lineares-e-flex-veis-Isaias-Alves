@@ -202,4 +202,12 @@ public class Pedido implements Comparable<Pedido> {
     public int compareTo(Pedido outroPedido) {
         return (this.hashCode() - outroPedido.hashCode());
     }
+
+    public LocalDate getDataPedido() {
+        return dataPedido;
+    }
+
+    public int getFormaDePagamento() {
+        return formaDePagamento;
+    }
 }

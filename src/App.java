@@ -1,5 +1,6 @@
 import java.io.File;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.Charset;
 import java.time.LocalDate;
@@ -24,6 +25,9 @@ public class App {
 
     // Pilha de produtos */
     static Pilha<ItemDePedido> pilhaProdutos = new Pilha<>();
+
+    /** Fila de pedidos */
+    static Fila<Pedido> filaPedidos = new Fila<>();
 
     /** Pedido mais recente */
     static Pedido pedidoMaisRecente = null;
@@ -232,6 +236,121 @@ public class App {
     }
 
     /**
+     * Salva os dados de um pedido em um arquivo-texto.
+     * @param pedido O pedido que deve ser salvo no arquivo.
+     */
+    /**
+     * Salva os dados de um pedido em formato CSV (separado por ponto e vírgula).
+     */
+    static void salvarPedido(Pedido pedido) {
+        if (pedido == null) {
+            return;
+        }
+
+        try {
+            java.io.FileWriter arquivoGravacao = new java.io.FileWriter(
+                "pedidos.txt",
+                true
+            );
+            java.io.PrintWriter gravador = new java.io.PrintWriter(
+                arquivoGravacao
+            );
+
+            // Formato: Data;FormaPagamento;QuantItens;Produto1;Qtd1;Produto2;Qtd2...
+            StringBuilder linha = new StringBuilder();
+            linha.append(pedido.getDataPedido().toString()).append(";");
+            linha.append(pedido.getFormaDePagamento()).append(";");
+            linha.append(pedido.getQuantItensDePedido());
+
+            for (int i = 0; i < pedido.getQuantItensDePedido(); i++) {
+                ItemDePedido item = pedido.getItensDoPedido()[i];
+                linha.append(";").append(item.getProduto().descricao);
+                linha.append(";").append(item.getQuantidade());
+            }
+
+            gravador.println(linha.toString());
+
+            gravador.close();
+            arquivoGravacao.close();
+        } catch (IOException excecaoArquivo) {
+            System.out.println(
+                "Erro ao gravar em pedidos.txt: " + excecaoArquivo.getMessage()
+            );
+        }
+    }
+
+    /**
+     * Método auxiliar para localizar um produto pelo nome via parâmetro,
+     * sem depender do Scanner de teclado.
+     */
+    static Produto localizarProdutoPorNome(String descricao) {
+        for (int i = 0; i < quantosProdutos; i++) {
+            if (produtosCadastrados[i].descricao.equals(descricao)) {
+                return produtosCadastrados[i];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Lê o arquivo de pedidos estruturado, recria os objetos e os enfileira.
+     */
+    static void carregarPedidosParaFila() {
+        java.io.File arquivo = new java.io.File("pedidos.txt");
+        if (!arquivo.exists()) {
+            System.out.println(
+                "Nenhum arquivo de pedidos encontrado para carregar."
+            );
+            return;
+        }
+
+        try {
+            Scanner leitor = new Scanner(arquivo, Charset.forName("UTF-8"));
+            int contagem = 0;
+
+            while (leitor.hasNextLine()) {
+                String linha = leitor.nextLine();
+                if (linha.trim().isEmpty()) continue;
+
+                String[] dados = linha.split(";");
+
+                // Extrai os dados básicos do pedido
+                LocalDate dataPedido = LocalDate.parse(dados[0]);
+                int formaPagamento = Integer.parseInt(dados[1]);
+                int quantItens = Integer.parseInt(dados[2]);
+
+                Pedido pedidoCarregado = new Pedido(dataPedido, formaPagamento);
+
+                // A partir do índice 3, os dados alternam entre Nome do Produto e Quantidade
+                int indiceAtual = 3;
+                for (int i = 0; i < quantItens; i++) {
+                    String descProduto = dados[indiceAtual++];
+                    int qtd = Integer.parseInt(dados[indiceAtual++]);
+
+                    Produto produto = localizarProdutoPorNome(descProduto);
+                    if (produto != null) {
+                        pedidoCarregado.incluirProduto(produto, qtd);
+                    }
+                }
+
+                // Enfileira o pedido já recriado com todos os itens
+                filaPedidos.enfileirar(pedidoCarregado);
+                contagem++;
+            }
+            leitor.close();
+            System.out.println(
+                contagem +
+                    " pedido(s) anterior(es) carregado(s) para a fila com sucesso!\n"
+            );
+        } catch (IOException excecaoArquivo) {
+            System.out.println(
+                "Erro ao ler o arquivo de pedidos: " +
+                    excecaoArquivo.getMessage()
+            );
+        }
+    }
+
+    /**
      * Finaliza um pedido, momento no qual ele deve ser armazenado em uma pilha de pedidos.
      * @param pedido O pedido que deve ser finalizado.
      */
@@ -246,9 +365,21 @@ public class App {
                     "\n"
             );
         }
+        salvarPedido(pedidoMaisRecente);
         System.out.println(
             "Pedido finalizado e armazenado na pilha de pedidos." + "\n"
         );
+    }
+
+    public static void testarFila() {
+        String nome = "isaias";
+        Fila<Character> filaTeste = new Fila<>();
+        for (int i = 0; i < nome.length(); i++) {
+            if (nome.charAt(i) == 'i') {
+                filaTeste.enfileirar(nome.charAt(i));
+            }
+        }
+        filaTeste.imprimir();
     }
 
     public static void listarProdutosPedidosRecentes() {
@@ -266,6 +397,7 @@ public class App {
         nomeArquivoDados = "produtos.txt";
         produtosCadastrados = lerProdutos(nomeArquivoDados);
 
+        carregarPedidosParaFila();
         Pedido pedido = null;
 
         int opcao = -1;
@@ -279,6 +411,7 @@ public class App {
                 case 4 -> pedido = iniciarPedido();
                 case 5 -> finalizarPedido(pedido);
                 case 6 -> listarProdutosPedidosRecentes();
+                case 7 -> testarFila();
             }
             pausa();
         } while (opcao != 0);
