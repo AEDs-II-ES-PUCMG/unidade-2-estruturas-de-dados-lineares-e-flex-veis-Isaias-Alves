@@ -365,9 +365,12 @@ public class App {
                     "\n"
             );
         }
+        filaPedidos.enfileirar(pedidoMaisRecente);
         salvarPedido(pedidoMaisRecente);
         System.out.println(
-            "Pedido finalizado e armazenado na pilha de pedidos." + "\n"
+            "Pedido finalizado e armazenado na pilha de pedidos." +
+                filaPedidos.consultarPrimeiro() +
+                "\n"
         );
     }
 
@@ -391,6 +394,10 @@ public class App {
         }
     }
 
+    public static void listarFila() {
+        filaPedidos.imprimir();
+    }
+
     public static void main(String[] args) {
         teclado = new Scanner(System.in, Charset.forName("UTF-8"));
 
@@ -411,7 +418,7 @@ public class App {
                 case 4 -> pedido = iniciarPedido();
                 case 5 -> finalizarPedido(pedido);
                 case 6 -> listarProdutosPedidosRecentes();
-                case 7 -> testarFila();
+                case 7 -> listarFila();
             }
             pausa();
         } while (opcao != 0);

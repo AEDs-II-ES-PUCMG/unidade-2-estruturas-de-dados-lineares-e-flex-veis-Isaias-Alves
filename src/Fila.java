@@ -58,4 +58,28 @@ public class Fila<E> {
             }
         }
     }
+
+    public int getTamanho() {
+        int tamanho = 0;
+        Celula<E> aux = frente.getProximo();
+        while (aux != null) {
+            tamanho++;
+            aux = aux.getProximo();
+        }
+        return tamanho;
+    }
+
+    public Fila<E> extrairLote(int numItens) {
+        Fila<E> lote = new Fila<E>();
+        if (numItens < getTamanho()) {
+            for (int i = 0; i < numItens; i++) {
+                lote.enfileirar(desenfileirar());
+            }
+            return lote;
+        }
+        for (int i = 0; i < getTamanho(); i++) {
+            lote.enfileirar(desenfileirar());
+        }
+        return lote;
+    }
 }
